@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duration Drill | Pivotal Health</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1B2A4A; --steel:#4A6FA5; --red:#C8102E; --green:#2E8B57; --blue:#1565D8;
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface2:#EEF2F8; --text:#1B2A4A; --muted:#5B6B85; --border:#D5DCE7;
+  --shadow:0 2px 10px rgba(27,42,74,.08);
+}
+[data-theme="dark"]{
+  --bg:#0E1524; --surface:#18233A; --surface2:#1F2C47; --text:#E6EBF3; --muted:#9AA8C0; --border:#2C3B5A;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lato,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em}
+header.top{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:4px solid var(--red)}
+header.top h1{margin:0;font-size:1.55rem;line-height:1.1}
+header.top h1 small{display:block;font-family:Lato,sans-serif;font-size:.72rem;font-weight:400;opacity:.75;letter-spacing:0}
+.spacer{flex:1}
+.progress{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;opacity:.9}
+.btn{font:inherit;font-size:.9rem;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--steel)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:10px 20px;font-size:1rem}
+.btn.steel{background:var(--steel);border-color:var(--steel);color:#fff}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+header.top .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
+header.top .btn:hover{background:rgba(255,255,255,.18)}
+main{max-width:1180px;margin:22px auto;padding:0 18px 80px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h2{margin:0 0 6px;font-size:1.5rem}
+.hidden{display:none !important}
+.hint{font-size:.85rem;color:var(--muted)}
+label{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:.93rem;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}
+textarea{resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+.task{font-size:1.15rem;font-weight:700;margin:2px 0 14px}
+.task .num{font-family:'Barlow Condensed',sans-serif;color:var(--red);margin-right:8px}
+kbd{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:.85em}
+
+/* ---------- Strip + handles ---------- */
+.strip-frame{background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px;overflow:hidden}
+.strip{position:relative;user-select:none;-webkit-user-select:none;touch-action:none}
+.strip img{display:block;width:100%;height:auto;pointer-events:none}
+.sel{position:absolute;top:2%;bottom:10%;background:rgba(214,40,40,.33);pointer-events:none}
+.answer{position:absolute;top:2%;bottom:10%;border:3px dashed var(--green);background:rgba(46,139,87,.14);pointer-events:none}
+.answer::after{content:'Correct';position:absolute;top:-2px;left:50%;transform:translate(-50%,-100%);background:var(--green);color:#fff;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:4px 4px 0 0}
+.handle{position:absolute;top:2%;bottom:10%;width:22px;margin-left:-11px;cursor:ew-resize;touch-action:none;outline:none;z-index:3}
+.handle::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#D11F1F}
+.handle .grip{position:absolute;left:50%;top:50%;width:10px;height:30px;margin:-15px 0 0 -5px;background:#D11F1F;border-radius:5px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.handle .grip::before,.handle .grip::after{content:'';position:absolute;left:3px;right:3px;height:2px;background:rgba(255,255,255,.85)}
+.handle .grip::before{top:11px}.handle .grip::after{top:17px}
+.handle:focus-visible .grip,.handle.active .grip{box-shadow:0 0 0 3px #FFC400}
+.strip.locked .handle{cursor:default}
+.dur{position:absolute;bottom:12%;transform:translateX(-50%);background:rgba(240,240,240,.95);color:#333;border:1px solid #ccc;font-size:.95rem;padding:3px 10px;border-radius:6px;pointer-events:none;z-index:2;white-space:nowrap;font-family:Lato,Arial,sans-serif}
+.gmark{position:absolute;top:0;bottom:0;width:20px;margin-left:-10px;cursor:ew-resize;z-index:2;touch-action:none}
+.gmark::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--blue)}
+.gmark span{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+.actions{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.feedback{margin-top:16px;border-radius:8px;padding:14px 16px;border-left:6px solid var(--green);background:var(--surface2)}
+.feedback.wrong{border-left-color:var(--red)}
+.feedback h3{margin:0 0 8px;font-size:1.35rem}
+.feedback table{border-collapse:collapse;font-size:.92rem;margin-bottom:6px}
+.feedback td,.feedback th{padding:4px 14px 4px 0;text-align:left}
+.feedback th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.feedback p{margin:8px 0 0}
+
+.big-score{font-family:'Barlow Condensed',sans-serif;font-size:3.4rem;font-weight:700;line-height:1;margin:8px 0}
+.res-list{list-style:none;padding:0;margin:14px 0}
+.res-list li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.keybox{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-top:14px}
+.keybox code{display:block;white-space:pre-wrap;word-break:break-all;font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px;margin:6px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:.25s;z-index:100;pointer-events:none;border-left:4px solid var(--red)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Duration Drill<small>Pivotal Health · Cardiologs Training</small></h1>
+  <span class="spacer"></span>
+  <span class="progress" id="progress"></span>
+  <button class="btn" id="btnKey" title="Build answer-key rows for strips.csv">Answer key mode</button>
+  <button class="btn" id="btnTheme" title="Toggle dark/light">◐</button>
+</header>
+
+<main>
+  <!-- Start -->
+  <section class="card" id="startScreen">
+    <h2>Set the episode duration</h2>
+    <p>Each strip shows a 10-second window, just like Cardiologs. Drag the <strong style="color:#D11F1F">red handles</strong> to the start and end of the episode, then click <strong>Change duration</strong>.</p>
+    <p class="hint">Tip: click a handle, then use <kbd>←</kbd> <kbd>→</kbd> to fine-tune (hold <kbd>Shift</kbd> for bigger steps).</p>
+    <div class="grid" style="max-width:420px">
+      <div><label for="sessLen">Strips this session</label><select id="sessLen"></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="btnStart">Start drill</button><span class="hint" id="loadInfo"></span></div>
+  </section>
+
+  <!-- Drill -->
+  <section class="card hidden" id="drillScreen">
+    <div class="task"><span class="num" id="taskNum"></span><span id="taskText"></span></div>
+    <div class="strip-frame"><div id="drillStrip"></div></div>
+    <div class="actions">
+      <button class="btn blue" id="btnSubmit">Change duration</button>
+      <button class="btn steel hidden" id="btnNext">Next strip →</button>
+      <span class="spacer"></span>
+      <button class="btn sm" id="btnReset" title="Put the handles back where they started">Reset handles</button>
+    </div>
+    <div class="feedback hidden" id="feedback"></div>
+  </section>
+
+  <!-- Results -->
+  <section class="card hidden" id="resultsScreen">
+    <h2>Session complete</h2>
+    <div class="big-score" id="score"></div>
+    <div class="hint" id="scoreSub"></div>
+    <ul class="res-list" id="resList"></ul>
+    <div class="actions"><button class="btn primary" id="btnAgain">Try again</button></div>
+  </section>
+
+  <!-- Answer key mode -->
+  <section class="card hidden" id="keyScreen">
+    <h2>Answer key mode</h2>
+    <p class="hint">Load a strip, check that the blue <strong>0s</strong> and <strong>end</strong> markers sit on the first and last grid lines (they're auto-detected; drag to adjust), drag the red handles to the correct answer, then copy the CSV row into <strong>strips.csv</strong>.</p>
+    <div class="grid">
+      <div><label for="kSource">Strip</label><select id="kSource"></select></div>
+      <div><label for="kFile">…or load a new image</label><input type="file" id="kFile" accept="image/*"></div>
+    </div>
+    <div class="grid">
+      <div><label for="kId">ID</label><input type="text" id="kId" placeholder="strip-003"></div>
+      <div><label for="kImage">Image path in repo</label><input type="text" id="kImage" placeholder="images/strip-003.png"></div>
+      <div><label for="kSeconds">Strip length (s)</label><input type="number" id="kSeconds" value="10" min="1" step="1"></div>
+      <div><label for="kTol">Tolerance ± (s)</label><input type="number" id="kTol" value="0.2" min="0.04" step="0.04"></div>
+    </div>
+    <label for="kTask">Task</label><input type="text" id="kTask" value="Drag the handles to the duration of the VT run">
+    <label for="kExpl">Explanation (shown after they answer)</label><textarea id="kExpl" rows="2"></textarea>
+    <div style="margin-top:14px" class="strip-frame"><div id="keyStrip"></div></div>
+    <div class="actions"><button class="btn sm" id="kDetect">Re-detect grid</button><span class="hint" id="kInfo"></span></div>
+    <div class="keybox">
+      <strong>CSV row</strong> <span class="hint">(header for a new file: id,image,task,seconds,grid_left,grid_right,start,end,tolerance,explanation)</span>
+      <code id="kRow"></code>
+      <button class="btn steel sm" id="kCopyX" title="Pastes into separate Excel columns">Copy for Excel</button>
+      <button class="btn sm" id="kCopy" title="For pasting into strips.csv in VS Code or Notepad">Copy as CSV text</button>
+    </div>
+    <div class="actions"><button class="btn" id="kExit">← Back to drill</button></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* Fallback when strips.csv can't be fetched (e.g. opening the file straight from your computer). */
+const EMBEDDED = [
+  {id:'strip-001',image:'images/strip-001.png',task:'Drag the handles to the duration of the VT run',seconds:10,grid_left:0.0538,grid_right:0.9574,start:3.44,end:4.65,tolerance:0.2,explanation:'The VT run is the 4 consecutive V beats (rates 160–168 bpm). Start the selection at the onset of the first V beat and end it at the end of the last V beat in the run.'},
+  {id:'strip-002',image:'images/strip-002.png',task:'Drag the handles to the duration of the run',seconds:10,grid_left:0.0557,grid_right:0.9610,start:4.50,end:6.02,tolerance:0.2,explanation:''}
+];
+const MIN_SEL = 0.04;      // one small box
+const LS_THEME = 'cct_theme';
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+const show = (id,on=true)=>$(id).classList.toggle('hidden',!on);
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f='';}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';} else if(c!=='\r') f+=c;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function csvObjects(text){
+  const rows=parseCSV(text.replace(/^\uFEFF/,'')).filter(r=>r.some(c=>c.trim()));
+  if(rows.length<2) return [];
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());return o;});
+}
+const csvField=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:d;};
+function normalize(o){
+  return {id:o.id||'',image:o.image,task:o.task||'Drag the handles to the duration of the episode',
+    seconds:num(o.seconds,10),grid_left:num(o.grid_left,null),grid_right:num(o.grid_right,null),
+    start:num(o.start,null),end:num(o.end,null),tolerance:num(o.tolerance,0.2),explanation:o.explanation||''};
+}
+async function loadStrips(){
+  try{
+    if(location.protocol.startsWith('http')){
+      const r=await fetch('strips.csv',{cache:'no-store'});
+      if(r.ok){const list=csvObjects(await r.text()).filter(o=>o.image).map(normalize); if(list.length) return {list,src:'strips.csv'};}
+    }
+  }catch(e){}
+  return {list:EMBEDDED.map(normalize),src:'built-in sample'};
+}
+
+/* ---------- Grid auto-detect (Cardiologs yellow grid) ---------- */
+function detectGrid(img){
+  try{
+    const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    const hits=new Uint8Array(W); let L=Infinity,R=-1;
+    [0.3,0.4,0.5,0.62,0.75].forEach(fy=>{
+      const y=Math.round(H*fy), d=ctx.getImageData(0,y,W,1).data;
+      for(let x=0;x<W;x++){const r=d[x*4],g=d[x*4+1],b=d[x*4+2]; if(r>225&&g>190&&b<215&&r-b>30) hits[x]++;}
+    });
+    for(let x=0;x<W;x++){ if(hits[x]>=3){ if(x<L)L=x; R=x; } }   // a real grid line shows up on most rows
+    if(R-L>W*0.5) return {gl:L/W,gr:R/W};
+  }catch(e){}
+  return null;
+}
+
+/* ---------- Strip component ---------- */
+function Strip(root,opts){
+  opts=opts||{};
+  root.innerHTML=`<div class="strip">
+      <img alt="ECG strip">
+      ${opts.calibrate?'<div class="gmark gm-l"><span>0s</span></div><div class="gmark gm-r"><span>end</span></div>':''}
+      <div class="answer hidden"></div>
+      <div class="sel"></div>
+      <div class="handle h-s" tabindex="0" aria-label="Start handle"><span class="grip"></span></div>
+      <div class="handle h-e" tabindex="0" aria-label="End handle"><span class="grip"></span></div>
+      <div class="dur"></div>
+    </div>`;
+  const el=root.querySelector('.strip'), img=el.querySelector('img'), sel=el.querySelector('.sel'),
+        hs=el.querySelector('.h-s'), he=el.querySelector('.h-e'), dur=el.querySelector('.dur'), ans=el.querySelector('.answer'),
+        gml=el.querySelector('.gm-l'), gmr=el.querySelector('.gm-r');
+  const st={s:3,e:4,seconds:10,gl:0.05,gr:0.96,locked:false};
+  const frac=t=>st.gl+(t/st.seconds)*(st.gr-st.gl);
+  const pct=f=>(f*100)+'%';
+  function render(){
+    const a=frac(st.s), b=frac(st.e);
+    hs.style.left=pct(a); he.style.left=pct(b);
+    sel.style.left=pct(a); sel.style.width=pct(b-a);
+    dur.style.left=pct((a+b)/2); dur.textContent=(st.e-st.s).toFixed(1)+'s';
+    if(gml){ gml.style.left=pct(st.gl); gmr.style.left=pct(st.gr); gmr.querySelector('span').textContent=st.seconds+'s'; }
+  }
+  function changed(){ render(); if(opts.onChange) opts.onChange(); }
+  // Dragging one handle past the other pushes the other one along.
+  function setStart(t){ st.s=Math.max(0,Math.min(t,st.seconds-MIN_SEL)); if(st.e<st.s+MIN_SEL) st.e=st.s+MIN_SEL; }
+  function setEnd(t){ st.e=Math.min(st.seconds,Math.max(t,MIN_SEL)); if(st.s>st.e-MIN_SEL) st.s=st.e-MIN_SEL; }
+  const xFrac=e=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));};
+  const fracToT=f=>(f-st.gl)/(st.gr-st.gl)*st.seconds;
+
+  function dragger(node,onMove){
+    let on=false;
+    node.addEventListener('pointerdown',e=>{
+      if(st.locked&&!node.classList.contains('gmark')) return;
+      on=true; node.classList.add('active'); node.focus({preventScroll:true});
+      try{node.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+    });
+    node.addEventListener('pointermove',e=>{ if(on){ onMove(xFrac(e)); changed(); } });
+    const end=()=>{ on=false; node.classList.remove('active'); };
+    node.addEventListener('pointerup',end); node.addEventListener('pointercancel',end);
+  }
+  dragger(hs,f=>setStart(fracToT(f)));
+  dragger(he,f=>setEnd(fracToT(f)));
+  if(gml){
+    dragger(gml,f=>{ st.gl=Math.min(f,st.gr-0.1); });
+    dragger(gmr,f=>{ st.gr=Math.max(f,st.gl+0.1); });
+  }
+  [[hs,setStart,'s'],[he,setEnd,'e']].forEach(([node,setter,key])=>{
+    node.addEventListener('keydown',e=>{
+      if(st.locked) return;
+      const step=e.shiftKey?0.2:0.04;
+      if(e.key==='ArrowLeft'){ setter(st[key]-step); changed(); e.preventDefault(); }
+      if(e.key==='ArrowRight'){ setter(st[key]+step); changed(); e.preventDefault(); }
+    });
+  });
+
+  return {
+    img,
+    load(src){ return new Promise(res=>{ img.onload=()=>res(true); img.onerror=()=>res(false); img.src=src; }); },
+    setGrid(gl,gr){ st.gl=gl; st.gr=gr; render(); },
+    getGrid(){ return {gl:st.gl,gr:st.gr}; },
+    setSeconds(s){ st.seconds=s; setEnd(st.e); render(); },
+    setTimes(s,e){ st.s=s; st.e=e; render(); },
+    getTimes(){ return {s:st.s,e:st.e}; },
+    lock(on){ st.locked=on; el.classList.toggle('locked',on); },
+    showAnswer(s,e){ if(s==null){ ans.classList.add('hidden'); return; } const a=frac(s),b=frac(e); ans.style.left=pct(a); ans.style.width=pct(b-a); ans.classList.remove('hidden'); },
+    render
+  };
+}
+
+/* ---------- Drill ---------- */
+let strips=[], session=[], idx=0, results=[], startTimes=null;
+const drill=Strip($('#drillStrip'));
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function defaultTimes(s){
+  const mid=s.start!=null?(s.start+s.end)/2:s.seconds/2;
+  const a=mid<s.seconds/2?s.seconds*0.72:s.seconds*0.15;
+  return {s:a,e:Math.min(s.seconds,a+1)};
+}
+async function showStrip(){
+  const s=session[idx];
+  $('#progress').textContent=`Strip ${idx+1} of ${session.length}`;
+  $('#taskNum').textContent=`#${idx+1}`; $('#taskText').textContent=s.task;
+  show('#feedback',false); show('#btnNext',false); show('#btnSubmit',true); $('#btnReset').disabled=false;
+  drill.lock(false); drill.showAnswer(null);
+  const ok=await drill.load(s.image);
+  if(!ok){ toast('Could not load '+s.image); }
+  drill.setSeconds(s.seconds);
+  let g=(s.grid_left!=null&&s.grid_right!=null)?{gl:s.grid_left,gr:s.grid_right}:detectGrid(drill.img);
+  if(!g) g={gl:0.055,gr:0.958};
+  drill.setGrid(g.gl,g.gr);
+  startTimes=defaultTimes(s); drill.setTimes(startTimes.s,startTimes.e);
+}
+function fmtErr(d){
+  const a=Math.abs(d).toFixed(2);
+  return Math.abs(d)<0.005?'exact':(d<0?`${a}s early`:`${a}s late`);
+}
+function submit(){
+  const s=session[idx], t=drill.getTimes();
+  drill.lock(true); $('#btnReset').disabled=true; show('#btnSubmit',false);
+  if(s.start==null||s.end==null){ toast('No answer set for this strip yet'); show('#btnNext',true); return; }
+  const dS=t.s-s.start, dE=t.e-s.end, okS=Math.abs(dS)<=s.tolerance, okE=Math.abs(dE)<=s.tolerance, ok=okS&&okE;
+  results.push({task:s.task,id:s.id,ok,dS,dE});
+  drill.showAnswer(s.start,s.end);
+  const fb=$('#feedback'); fb.classList.toggle('wrong',!ok);
+  fb.innerHTML=`<h3>${ok?'✓ Correct!':'✗ Not quite'}</h3>
+    <table>
+      <tr><th></th><th>You</th><th>Correct</th><th>Difference</th></tr>
+      <tr><td><strong>Start</strong></td><td>${t.s.toFixed(2)}s</td><td>${s.start.toFixed(2)}s</td><td class="${okS?'ok':'bad'}">${fmtErr(dS)} ${okS?'✓':'✗'}</td></tr>
+      <tr><td><strong>End</strong></td><td>${t.e.toFixed(2)}s</td><td>${s.end.toFixed(2)}s</td><td class="${okE?'ok':'bad'}">${fmtErr(dE)} ${okE?'✓':'✗'}</td></tr>
+      <tr><td><strong>Duration</strong></td><td>${(t.e-t.s).toFixed(1)}s</td><td>${(s.end-s.start).toFixed(1)}s</td><td class="hint">within ±${s.tolerance}s per handle counts</td></tr>
+    </table>
+    <div class="hint">The green dashed box shows the correct selection.</div>
+    ${s.explanation?`<p>${esc(s.explanation)}</p>`:''}`;
+  show('#feedback',true);
+  $('#btnNext').textContent=idx===session.length-1?'See results →':'Next strip →';
+  show('#btnNext',true); $('#btnNext').focus();
+}
+function next(){ idx++; if(idx>=session.length) showResults(); else showStrip(); }
+function showResults(){
+  show('#drillScreen',false); show('#resultsScreen',true); $('#progress').textContent='';
+  const scored=results, right=scored.filter(r=>r.ok).length;
+  const avg=scored.length?scored.reduce((a,r)=>a+Math.abs(r.dS)+Math.abs(r.dE),0)/(scored.length*2):0;
+  $('#score').textContent=`${right} / ${scored.length}`;
+  $('#scoreSub').textContent=scored.length?`${Math.round(right/scored.length*100)}% correct · average handle error ${avg.toFixed(2)}s`:'';
+  $('#resList').innerHTML=scored.map((r,i)=>`<li><span class="${r.ok?'ok':'bad'}">${r.ok?'✓':'✗'}</span><span>#${i+1} ${esc(r.task)} <span class="hint">(start ${fmtErr(r.dS)}, end ${fmtErr(r.dE)})</span></span></li>`).join('');
+}
+function start(){
+  const n=$('#sessLen').value; session=shuffle(strips); if(n!=='all') session=session.slice(0,+n);
+  idx=0; results=[];
+  show('#startScreen',false); show('#resultsScreen',false); show('#drillScreen',true);
+  showStrip();
+}
+
+/* ---------- Answer key mode ---------- */
+let key=null;
+let keyVals=[];
+function keyRow(){
+  const g=key.getGrid(), t=key.getTimes();
+  const vals=keyVals=[$('#kId').value.trim(),$('#kImage').value.trim(),$('#kTask').value.trim(),$('#kSeconds').value,
+    g.gl.toFixed(4),g.gr.toFixed(4),t.s.toFixed(2),t.e.toFixed(2),$('#kTol').value,$('#kExpl').value.trim()];
+  $('#kRow').textContent=vals.map(csvField).join(',');
+}
+async function keyLoad(src,s){
+  const ok=await key.load(src);
+  if(!ok){ $('#kInfo').textContent='Image not found: '+src; return; }
+  key.setSeconds(num($('#kSeconds').value,10));
+  if(s&&s.grid_left!=null&&s.grid_right!=null){ key.setGrid(s.grid_left,s.grid_right); $('#kInfo').textContent='Grid from strips.csv'; }
+  else keyDetect();
+  if(s&&s.start!=null) key.setTimes(s.start,s.end); else key.setTimes(3,4.2);
+  keyRow();
+}
+function keyDetect(){
+  const g=detectGrid(key.img);
+  if(g){ key.setGrid(g.gl,g.gr); $('#kInfo').textContent='Grid auto-detected. Check the blue markers sit on the first and last grid lines.'; }
+  else { key.setGrid(0.055,0.958); $('#kInfo').textContent='Could not auto-detect the grid (normal when opened from your computer). Drag the blue markers into place.'; }
+  keyRow();
+}
+function enterKey(){
+  show('#startScreen',false); show('#drillScreen',false); show('#resultsScreen',false); show('#keyScreen',true);
+  $('#progress').textContent='Answer key';
+  if(!key) key=Strip($('#keyStrip'),{calibrate:true,onChange:keyRow});
+  $('#kSource').innerHTML='<option value="">— choose —</option>'+strips.map((s,i)=>`<option value="${i}">${esc(s.id||s.image)}</option>`).join('');
+}
+function pickExisting(){
+  const s=strips[+$('#kSource').value]; if(!s) return;
+  $('#kId').value=s.id; $('#kImage').value=s.image; $('#kTask').value=s.task; $('#kSeconds').value=s.seconds; $('#kTol').value=s.tolerance; $('#kExpl').value=s.explanation;
+  keyLoad(s.image,s);
+}
+function pickFile(file){
+  const base=file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
+  $('#kId').value=base; $('#kImage').value='images/'+file.name.toLowerCase().replace(/\s+/g,'-'); $('#kSource').value='';
+  const r=new FileReader(); r.onload=()=>keyLoad(r.result,null); r.readAsDataURL(file);
+}
+
+/* ---------- Init ---------- */
+function applyTheme(t){ document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light'); }
+applyTheme(lsGet(LS_THEME));
+$('#btnTheme').onclick=()=>{ const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); lsSet(LS_THEME,t); };
+$('#btnStart').onclick=start;
+$('#btnSubmit').onclick=submit;
+$('#btnNext').onclick=next;
+$('#btnReset').onclick=()=>{ if(startTimes) drill.setTimes(startTimes.s,startTimes.e); };
+$('#btnAgain').onclick=()=>{ show('#resultsScreen',false); show('#startScreen',true); };
+$('#btnKey').onclick=enterKey;
+$('#kExit').onclick=()=>{ show('#keyScreen',false); show('#startScreen',true); $('#progress').textContent=''; };
+$('#kSource').onchange=pickExisting;
+$('#kFile').onchange=e=>{ if(e.target.files[0]) pickFile(e.target.files[0]); };
+$('#kDetect').onclick=keyDetect;
+$('#kSeconds').oninput=()=>{ if(key){ key.setSeconds(num($('#kSeconds').value,10)); keyRow(); } };
+['#kId','#kImage','#kTask','#kTol','#kExpl'].forEach(s=>$(s).addEventListener('input',()=>{ if(key) keyRow(); }));
+function copy(t,msg){
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Select the row and copy it manually'));
+}
+$('#kCopy').onclick=()=>copy($('#kRow').textContent,'Row copied. Paste it on a new line in strips.csv');
+// Tab-separated: Excel splits tabs into columns on paste.
+$('#kCopyX').onclick=()=>copy(keyVals.map(v=>String(v).replace(/[\t\r\n]+/g,' ')).join('\t'),'Copied. Click column A of an empty row in Excel and paste');
+document.addEventListener('paste',e=>{
+  if($('#keyScreen').classList.contains('hidden')) return;
+  const f=[...(e.clipboardData||{items:[]}).items].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  if(f){ e.preventDefault(); const file=f.getAsFile(); pickFile(new File([file],'strip-new.png',{type:file.type})); }
+});
+window.addEventListener('resize',()=>{ drill.render(); if(key) key.render(); });
+
+loadStrips().then(({list,src})=>{
+  strips=list;
+  const opts=['all',5,10,20].filter(v=>v==='all'||v<strips.length);
+  $('#sessLen').innerHTML=opts.map(v=>`<option value="${v}">${v==='all'?`All (${strips.length})`:v}</option>`).join('');
+  $('#loadInfo').textContent=`${strips.length} strip${strips.length===1?'':'s'} loaded from ${src}`;
+  if(new URLSearchParams(location.search).has('key')) enterKey();
+});
+})();
+</script>
+</body>
+</html>

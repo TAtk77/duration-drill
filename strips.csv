@@ -1,6 +1,6 @@
 id,image,task,seconds,grid_left,grid_right,start,end,tolerance,explanation
-strip-001,images/strip-001.png,Drag the handles to the duration of the VT run,10,0.0538,0.9574,3.44,4.65,0.2,
-strip-002,images/strip-002.png,Drag the handles to the duration of the run,10,0.0557,0.961,4.5,6.02,0.2,
-strip-003,images/strip-003.png,Drag the handles to the duration of the VT run,10,0.0552,0.9673,3.58,6.62,0.2,
-strip-004,images/strip-004.png,Drag the handles to the duration of the VT run,10,0.0548,0.961,4.4,5.65,0.2,
-strip-005,images/strip-005.png,Drag the handles to the duration of the VT run,10,0.0566,0.9619,3.7,6.02,0.2,
+strip-001,images/strip-001.png,Drag the handles to the duration of the ectopic run,10,0.05,0.96,3,4,0.2,
+strip-002,images/strip-002.png,Drag the handles to the duration of the ectopic run,10,0.0557,0.961,4.5,6.02,0.2,
+strip-003,images/strip-003.png,Drag the handles to the duration of the ectopic run,10,0.0552,0.9673,3.58,6.62,0.2,
+strip-004,images/strip-004.png,Drag the handles to the duration of the ectopic run,10,0.0548,0.961,4.4,5.65,0.2,
+strip-005,images/strip-005.png,Drag the handles to the duration of the ectopic run,10,0.0566,0.9619,3.7,6.02,0.2,
